@@ -22,7 +22,41 @@ function App() {
         })
   },[])
   // ② POST 실습에서 입력창의 상태 추가
+    const [eventTitle, setEventTitle] = useState("")
+    const [capacity, setCapacity] = useState("")
 
+    async function addEvent(e) {
+        e.preventDefault()
+
+        const title = eventTitle.trim()
+        const numberCapacity = Number(capacity)
+
+        if (title === "" || capacity.trim() === "" || !Number.isInteger(numberCapacity) || numberCapacity <= 0) {
+            alert("올바른 제목과 정원을 입력해주세요")
+            return
+        }
+
+        try {
+            const response = await fetch('/events', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: title, capacity: numberCapacity })
+            })
+
+            if (!response.ok) {
+                throw new Error('행사 등록 실패')
+            }
+
+            const newEvent = await response.json()
+            setEvents((prev) => [...prev, newEvent])  // 목록에 추가
+
+            setEventTitle("")  // 입력칸 비우기
+            setCapacity("")
+        } catch (error) {
+            console.error(error)
+            alert(error.message)
+        }
+    }
 
   // ③ DELETE 실습에서 이 위치에 deleteEvent(id)를 작성한다.
 
